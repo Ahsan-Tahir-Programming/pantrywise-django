@@ -1,0 +1,55 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f5ef">
+    <title>{% block title %}PantryWise{% endblock %} · PantryWise</title>
+    <link rel="stylesheet" href="{% static 'pantry/style.css' %}">
+    <script src="{% static 'pantry/action-menu.js' %}" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="{% if user.is_authenticated %}{% url 'pantry:dashboard' %}{% else %}{% url 'pantry:login' %}{% endif %}">
+          <span class="brand-icon" aria-hidden="true">p</span>
+          <span>pantry<span class="brand-light">wise</span></span>
+        </a>
+        {% if user.is_authenticated %}
+          <nav class="main-nav" aria-label="Main navigation">
+            <a href="{% url 'pantry:dashboard' %}" {% if request.resolver_match.url_name == "dashboard" %}aria-current="page"{% endif %}>Overview</a>
+            <a href="{% url 'pantry:item_list' %}" {% if request.resolver_match.url_name == "item_list" %}aria-current="page"{% endif %}>My pantry</a>
+          </nav>
+          <div class="account-nav">
+            <span class="account-name">{{ user.username }}</span>
+            <form method="post" action="{% url 'pantry:logout' %}">
+              {% csrf_token %}
+              <button class="signout-button" type="submit">Sign out</button>
+            </form>
+          </div>
+        {% else %}
+          <nav class="account-nav" aria-label="Account navigation">
+            <a class="sign-in-link" href="{% url 'pantry:login' %}">Sign in</a>
+            <a class="button button-small" href="{% url 'pantry:signup' %}">Create account</a>
+          </nav>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="page-container">
+      {% if messages %}
+        <div class="messages" aria-live="polite">
+          {% for message in messages %}
+            <div class="message message-{{ message.tags|default:'info' }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+      <span>Less waste starts with knowing what's in your pantry.</span>
+      <span>PantryWise</span>
+    </footer>
+  </body>
+</html>

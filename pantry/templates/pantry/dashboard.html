@@ -1,0 +1,115 @@
+{% extends "pantry/base.html" %}
+
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+  <section class="page-heading dashboard-heading">
+    <div>
+      <p class="eyebrow">YOUR KITCHEN, AT A GLANCE</p>
+      <h1>Good to see you, {{ user.username }}.</h1>
+      <p class="page-intro">A little visibility goes a long way. Here's what's happening in your pantry.</p>
+    </div>
+    <a class="button" href="{% url 'pantry:item_create' %}"><span aria-hidden="true">+</span> Add an item</a>
+  </section>
+
+  <section class="stats-grid" aria-label="Pantry summary">
+    <article class="stat-card">
+      <span class="stat-icon icon-green" aria-hidden="true">▦</span>
+      <p class="stat-label">IN YOUR PANTRY</p>
+      <p class="stat-value">{{ in_stock_count }}</p>
+      <p class="stat-note">items currently in stock</p>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon icon-amber" aria-hidden="true">◷</span>
+      <p class="stat-label">USE THESE SOON</p>
+      <p class="stat-value">{{ expiring_count }}</p>
+      <p class="stat-note">expire in the next 3 days</p>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon icon-rose" aria-hidden="true">!</span>
+      <p class="stat-label">PAST THEIR DATE</p>
+      <p class="stat-value">{{ expired_count }}</p>
+      <p class="stat-note">items need your attention</p>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon icon-blue" aria-hidden="true">↗</span>
+      <p class="stat-label">SAVED THIS MONTH</p>
+      <p class="stat-value">{{ used_count }}</p>
+      <p class="stat-note">items logged as used in 30 days</p>
+    </article>
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="panel priority-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">A GOOD PLACE TO START</p>
+          <h2>Use these next</h2>
+        </div>
+        <a class="text-link" href="{% url 'pantry:item_list' %}?status=in_stock">View all <span aria-hidden="true">→</span></a>
+      </div>
+      {% if priority_items %}
+        <ul class="priority-list">
+          {% for item in priority_items %}
+            <li class="priority-item">
+              <span class="food-dot dot-{{ item.category }}" aria-hidden="true"></span>
+              <div class="priority-name">
+                <strong>{{ item.name }}</strong>
+                <span>{{ item.get_category_display }} · {{ item.quantity_display }}</span>
+              </div>
+              <span class="expiry-badge expiry-{{ item.expiry_state }}">{{ item.expiry_label }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state compact-empty">
+          <span class="empty-illustration" aria-hidden="true">✳</span>
+          <h3>Nothing urgent in the fridge.</h3>
+          <p>Add expiry dates to your items and we'll help you spot what to use next.</p>
+          <a class="text-link" href="{% url 'pantry:item_create' %}">Add your first item →</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="panel activity-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">SMALL WINS ADD UP</p>
+          <h2>Your recent activity</h2>
+        </div>
+        <span class="period-label">LAST 30 DAYS</span>
+      </div>
+      {% if recent_activity %}
+        <ul class="activity-list">
+          {% for activity in recent_activity %}
+            <li>
+              <span class="activity-icon activity-{{ activity.action }}" aria-hidden="true">{% if activity.action == "used" %}✓{% else %}−{% endif %}</span>
+              <div class="activity-copy">
+                <strong>{{ activity.item.name }}</strong>
+                <span>{% if activity.action == "used" %}Used{% else %}Discarded{% endif %} · {{ activity.quantity_display }}</span>
+              </div>
+              <time datetime="{{ activity.created_at|date:'c' }}">{{ activity.created_at|date:"M j" }}</time>
+            </li>
+          {% endfor %}
+        </ul>
+        <div class="impact-summary">
+          <span><strong>{{ used_count }}</strong> used</span>
+          <span class="impact-divider" aria-hidden="true"></span>
+          <span><strong>{{ discarded_count }}</strong> discarded</span>
+        </div>
+      {% else %}
+        <div class="empty-state compact-empty">
+          <span class="empty-illustration" aria-hidden="true">↗</span>
+          <h3>Your first small win is waiting.</h3>
+          <p>Mark an item as used or discarded to start tracking your food-waste habits.</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="tip-banner">
+    <span class="tip-icon" aria-hidden="true">✦</span>
+    <p><strong>A small habit, a big difference.</strong> Check what's already at home before your next grocery trip.</p>
+    <a class="text-link" href="{% url 'pantry:item_list' %}">Check my pantry <span aria-hidden="true">→</span></a>
+  </section>
+{% endblock %}

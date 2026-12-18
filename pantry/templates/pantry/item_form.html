@@ -1,0 +1,35 @@
+{% extends "pantry/base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+  <section class="form-page">
+    <a class="back-link" href="{% url 'pantry:item_list' %}">← Back to my pantry</a>
+    <div class="form-heading">
+      <p class="eyebrow">A LITTLE MORE VISIBILITY</p>
+      <h1>{{ page_title }}</h1>
+      <p class="page-intro">Add the details you know. You can always update them later.</p>
+    </div>
+    <form class="panel item-form" method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="form-errors">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="form-grid">
+        {% for field in form %}
+          <div class="form-field{% if field.name == 'notes' %} form-field-wide{% endif %}">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+            {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      <p class="form-hint">Expiry dates are optional. Adding one helps PantryWise flag food to use soon.</p>
+      <div class="form-actions">
+        <a class="button button-quiet" href="{% url 'pantry:item_list' %}">Cancel</a>
+        <button class="button" type="submit">{{ submit_label }}</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

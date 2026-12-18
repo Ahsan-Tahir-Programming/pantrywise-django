@@ -1,0 +1,141 @@
+{% extends "pantry/base.html" %}
+
+{% block title %}My pantry{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">EVERYTHING IN ONE PLACE</p>
+      <h1>My pantry</h1>
+      <p class="page-intro">Keep track of what you have and make the most of every grocery run.</p>
+    </div>
+    <a class="button" href="{% url 'pantry:item_create' %}"><span aria-hidden="true">+</span> Add an item</a>
+  </section>
+
+  <section class="panel inventory-panel">
+    <form class="filter-form" method="get" action="{% url 'pantry:item_list' %}">
+      <label class="search-field">
+        <span class="visually-hidden">Search items</span>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input type="search" name="q" value="{{ search }}" placeholder="Search your pantry..." autocomplete="off">
+      </label>
+      <label class="filter-select">
+        <span class="visually-hidden">Filter by category</span>
+        <select name="category">
+          <option value="">All categories</option>
+          {% for value, label in categories %}
+            <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="filter-select">
+        <span class="visually-hidden">Filter by status</span>
+        <select name="status">
+          <option value="">All statuses</option>
+          {% for value, label in statuses %}
+            <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="button button-filter" type="submit">Filter</button>
+      {% if search or selected_category or selected_status %}
+        <a class="clear-filters" href="{% url 'pantry:item_list' %}">Clear</a>
+      {% endif %}
+    </form>
+
+    <div class="inventory-summary">
+      <p><strong>{{ result_count }}</strong> item{{ result_count|pluralize }} <span>in this view</span></p>
+      <span class="table-hint">Items with an expiry date are sorted first</span>
+    </div>
+
+    {% if items %}
+      <div class="table-scroll">
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th scope="col">ITEM</th>
+              <th scope="col">CATEGORY</th>
+              <th scope="col">QUANTITY</th>
+              <th scope="col">LOCATION</th>
+              <th scope="col">BEST BEFORE</th>
+              <th scope="col">STATUS</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td>
+                  <div class="item-cell">
+                    <span class="food-dot dot-{{ item.category }}" aria-hidden="true"></span>
+                    <span><strong>{{ item.name }}</strong>{% if item.notes %}<small>{{ item.notes }}</small>{% endif %}</span>
+                  </div>
+                </td>
+                <td>{{ item.get_category_display }}</td>
+                <td>{{ item.quantity_display }}</td>
+                <td>{{ item.location|default:"—" }}</td>
+                <td>
+                  {% if item.expiry_date %}
+                    <span class="expiry-badge expiry-{{ item.expiry_state }}">{{ item.expiry_label }}</span>
+                  {% else %}
+                    <span class="muted-text">No date set</span>
+                  {% endif %}
+                </td>
+                <td><span class="status-badge status-{{ item.status }}">{{ item.get_status_display }}</span></td>
+                <td>
+                  <div class="action-menu">
+                    <button class="action-trigger" type="button" popovertarget="item-actions-{{ item.pk }}" aria-label="Actions for {{ item.name }}">•••</button>
+                    <div class="action-menu-content" id="item-actions-{{ item.pk }}" popover="auto">
+                      {% if item.status == "in_stock" %}
+                        <a href="{% url 'pantry:item_update' item.pk %}">Edit details</a>
+                        <form method="post" action="{% url 'pantry:mark_item' item.pk 'used' %}">
+                          {% csrf_token %}
+                          <button type="submit">Mark as used</button>
+                        </form>
+                        <form method="post" action="{% url 'pantry:mark_item' item.pk 'discarded' %}">
+                          {% csrf_token %}
+                          <button type="submit">Mark as discarded</button>
+                        </form>
+                        <a class="danger-link" href="{% url 'pantry:item_delete' item.pk %}">Remove item</a>
+                      {% else %}
+                        <span class="menu-note">This item has been {{ item.get_status_display|lower }}.</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="Inventory pages">
+          {% if page_obj.has_previous %}
+            <a href="?q={{ search|urlencode }}&amp;category={{ selected_category|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;page={{ page_obj.previous_page_number }}">← Previous</a>
+          {% else %}
+            <span class="pagination-disabled">← Previous</span>
+          {% endif %}
+          <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="?q={{ search|urlencode }}&amp;category={{ selected_category|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next →</a>
+          {% else %}
+            <span class="pagination-disabled">Next →</span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state inventory-empty">
+        <span class="empty-illustration" aria-hidden="true">⌕</span>
+        {% if search or selected_category or selected_status %}
+          <h2>No matches just yet.</h2>
+          <p>Try a different search or clear the filters to see all your items.</p>
+          <a class="button button-secondary" href="{% url 'pantry:item_list' %}">Clear filters</a>
+        {% else %}
+          <h2>Your pantry starts here.</h2>
+          <p>Add a few things from your kitchen. PantryWise will help you keep an eye on them.</p>
+          <a class="button" href="{% url 'pantry:item_create' %}">Add your first item</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

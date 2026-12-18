@@ -1,0 +1,33 @@
+{% extends "pantry/base.html" %}
+
+{% block title %}Create account{% endblock %}
+
+{% block content %}
+  <section class="auth-layout signup-layout">
+    <div class="auth-story">
+      <p class="eyebrow">A FRESH START FOR YOUR KITCHEN</p>
+      <h1>Know what you have.<br><span>Waste less.</span></h1>
+      <p>PantryWise makes it easier to use what you buy — one small, satisfying habit at a time.</p>
+      <div class="auth-note"><span aria-hidden="true">✦</span> Your pantry, your data. Always private to your account.</div>
+    </div>
+    <div class="panel auth-panel">
+      <p class="eyebrow">GET STARTED, FOR FREE</p>
+      <h2>Create your account</h2>
+      <p class="auth-subtitle">It only takes a moment.</p>
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+          <div class="form-field">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+            {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+          </div>
+        {% endfor %}
+        <button class="button auth-submit" type="submit">Create my pantry</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="{% url 'pantry:login' %}">Sign in</a></p>
+    </div>
+  </section>
+{% endblock %}

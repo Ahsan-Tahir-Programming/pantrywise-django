@@ -1,0 +1,22 @@
+{% extends "pantry/base.html" %}
+
+{% block title %}Remove {{ item.name }}{% endblock %}
+
+{% block content %}
+  <section class="form-page">
+    <a class="back-link" href="{% url 'pantry:item_list' %}">← Back to my pantry</a>
+    <div class="panel confirm-panel">
+      <span class="confirm-icon" aria-hidden="true">!</span>
+      <p class="eyebrow">REMOVE PANTRY ITEM</p>
+      <h1>Remove {{ item.name }}?</h1>
+      <p>This will permanently remove this item and its activity history from your pantry.</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+          <a class="button button-quiet" href="{% url 'pantry:item_list' %}">Keep item</a>
+          <button class="button button-danger" type="submit">Remove item</button>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}
