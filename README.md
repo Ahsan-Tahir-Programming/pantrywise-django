@@ -74,3 +74,5 @@ Python · Django · SQLite (local development) · Django Templates · HTML · CS
 - Household sharing with invitation and role management.
 - Shopping-list suggestions based on expiring items.
 - Production deployment, PostgreSQL, and automated CI.
+# pantrywise-django
+Django pantry inventory and expiry management application
